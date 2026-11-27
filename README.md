@@ -1,0 +1,41 @@
+# RescueAgent — Offline-First Hybrid Emergency & Triage Assistant
+
+Flutter (Dart) implementation of the RescueAgent PRD: Clean Architecture with Riverpod state management and an offline-first dual triage engine (Gemini Flash when online, deterministic rules + local RAG when offline).
+
+**Application id / bundle id:** `com.rescueagent.app`
+
+## Stage progress
+
+- [x] **Stage 1 — Foundation, data models & local storage**
+  - Flutter project scaffolding for Android, iOS, web, macOS, Linux and Windows
+  - `TriageReport`, `PatientVitals`, `TriageSeverity`, `ConsciousnessLevel` domain models with Freezed + JSON serialization
+  - `LocalStorageService` backed by Isar with report CRUD, patient queries and cache reset
+  - Unit tests: JSON round-trip (3) and Isar CRUD (4)
+- [ ] Stage 2 — Gemini triage & function calling
+- [ ] Stage 3 — Offline RAG engine
+- [ ] Stage 4 — CBOR micro-payload & BLE relay
+- [ ] Stage 5 — UI/UX, offline maps & radar
+
+## Stage 1 verification
+
+```bash
+flutter pub get
+flutter pub run build_runner build
+flutter test
+flutter analyze
+```
+
+`flutter test` passes all 7 tests. Generated Freezed/json_serializable/Isar adapter files are checked in so a fresh clone can run tests without code generation.
+
+## Implementation notes
+
+- The original `isar` / `isar_flutter_libs` packages are constrained to Dart `<3.0`; this project uses the maintained `isar_community` fork (same API, Dart 3 compatible). `build_runner` is pinned to `2.16.2` because newer releases pull `build` 5.x, which conflicts with `isar_community_generator`.
+- A full report is persisted as JSON inside an Isar `StoredReport` record, with indexed scalar fields for local queries. This keeps the domain model lossless and storage concerns in `lib/infrastructure`.
+- Tests initialize the Isar native core with `Isar.initializeIsarCore(download: true)`; the downloaded `libisar.dll` is gitignored.
+
+## Recorded architectural clarifications
+
+1. CBOR packets carry only the distress subset (UUID, timestamp, lat/lng, severity, vital bitmask) and are strictly `<= 100` bytes; full symptom text stays in local Isar storage.
+2. Triage UI tokens: `GREEN_MINOR = Color(0xFF2E7D32)`, `BLACK_DECEASED = Color(0xFF424242)`.
+3. All buttons, chips and icons must have a minimum `48x48 dp` hit target.
+4. The Gemini key is read with `String.fromEnvironment('GEMINI_API_KEY')` (never committed).
