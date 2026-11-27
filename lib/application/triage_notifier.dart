@@ -1,13 +1,27 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../domain/patient_vitals.dart';
 import '../domain/triage_engine.dart';
+import '../infrastructure/connectivity_plus_monitor.dart';
 import '../infrastructure/gemini_triage_service.dart';
+import '../infrastructure/hybrid_triage_repository.dart';
+import '../infrastructure/local_rag_service.dart';
 import 'triage_state.dart';
 
-/// The online triage engine used by default. Override in tests.
+/// Default engine: online Gemini with automatic offline rules + RAG fallback.
+/// Override in tests with a fake [TriageEngine].
 final triageEngineProvider = Provider<TriageEngine>((ref) {
-  return GeminiTriageService.create();
+  return HybridTriageRepository(
+    onlineEngineFactory: () => GeminiTriageService.create(),
+    manualSearchFactory: () async {
+      final documents = await getApplicationDocumentsDirectory();
+      return LocalRAGService.create(
+        directory: '${documents.path}/rag',
+      );
+    },
+    networkMonitor: ConnectivityPlusMonitor(),
+  );
 });
 
 final triageNotifierProvider =

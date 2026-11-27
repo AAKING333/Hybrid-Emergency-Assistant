@@ -17,7 +17,11 @@ Flutter (Dart) implementation of the RescueAgent PRD: Clean Architecture with Ri
   - Deterministic `TriageRules` safety floor (RR > 30, no pulse or unresponsive → RED)
   - `TriageNotifier` + Riverpod states: initial, analyzing, toolCalling, completed, error
   - Unit tests: mocked Gemini JSON parsing, tool-call round trip, clinical rule compliance, notifier transitions
-- [ ] Stage 3 — Offline RAG engine
+- [x] **Stage 3 — Offline RAG engine & manual indexer**
+  - Four bundled Markdown first-aid manuals (`cpr`, `bleeding`, `burns`, `fractures`) registered as app assets
+  - `LocalRAGService`: startup load/parse into Isar plus an in-memory inverted token index; `searchManuals()` returns ranked sections in <50 ms
+  - `ConnectivityPlusMonitor` + `HybridTriageRepository`: online Gemini route, API failure/timeout fallback, and offline deterministic rules + local manual steps
+  - Unit tests: manual parsing/indexing, exact burn steps under 50 ms, and all four routing paths (online, offline, API failure, timeout)
 - [ ] Stage 4 — CBOR micro-payload & BLE relay
 - [ ] Stage 5 — UI/UX, offline maps & radar
 
@@ -30,7 +34,7 @@ flutter test
 flutter analyze
 ```
 
-`flutter test` passes all 15 tests and `flutter analyze` reports no issues. Generated Freezed/json_serializable/Isar adapter files are checked in so a fresh clone can run tests without code generation.
+`flutter test` passes all 23 tests and `flutter analyze` reports no issues. Generated Freezed/json_serializable/Isar adapter files are checked in so a fresh clone can run tests without code generation.
 
 ## Implementation notes
 
@@ -40,6 +44,9 @@ flutter analyze
 - Stage 2 adds an optional `actionSteps` field to `TriageReport` so the `generate_action_steps` tool result is preserved for the UI; older JSON payloads without the field still deserialize.
 - Gemini calls go through `GeminiTriageClient`; production uses `GenerativeModel`, tests inject canned SDK responses. The API key is read with `String.fromEnvironment('GEMINI_API_KEY')` and passed at build/run time with `--dart-define`.
 - AI-proposed severity is always passed through `TriageRules.enforce`, which can escalate but never downgrade RED_IMMEDIATE indicators.
+- Stage 3 keeps `ManualSearch` and `NetworkMonitor` as domain abstractions so the hybrid repository can be tested with fakes; production uses `LocalRAGService` and `ConnectivityPlusMonitor`.
+- Manual chunks are persisted in a separate Isar database (`rescueagent_manuals`) from cached reports, and queries use an in-memory inverted index for sub-50 ms local search.
+- The default `triageEngineProvider` now points to `HybridTriageRepository`; offline reports carry action steps pulled from the bundled manuals.
 
 ## Recorded architectural clarifications
 
