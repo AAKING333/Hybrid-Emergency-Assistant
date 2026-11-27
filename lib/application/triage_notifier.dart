@@ -3,6 +3,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../domain/patient_vitals.dart';
 import '../domain/triage_engine.dart';
+import '../domain/triage_report.dart';
 import '../infrastructure/connectivity_plus_monitor.dart';
 import '../infrastructure/gemini_triage_service.dart';
 import '../infrastructure/hybrid_triage_repository.dart';
@@ -26,6 +27,16 @@ final triageEngineProvider = Provider<TriageEngine>((ref) {
 
 final triageNotifierProvider =
     NotifierProvider<TriageNotifier, TriageState>(TriageNotifier.new);
+
+/// Last successful report, exposed separately so result UI can be tested
+/// without driving a full triage evaluation.
+final completedTriageReportProvider = Provider<TriageReport?>((ref) {
+  final state = ref.watch(triageNotifierProvider);
+  return switch (state) {
+    TriageCompleted(:final report) => report,
+    _ => null,
+  };
+});
 
 /// Drives the intake -> analyzing -> tool calls -> result workflow.
 class TriageNotifier extends Notifier<TriageState> {

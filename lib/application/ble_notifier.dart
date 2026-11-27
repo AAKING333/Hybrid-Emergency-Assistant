@@ -36,6 +36,14 @@ final bleSystemMessagesProvider = Provider<List<String>>((ref) {
   return ref.watch(bleMeshNotifierProvider).messages;
 });
 
+/// Latest unique peer signals, newest first, for the tactical radar.
+final peerSignalsProvider = Provider<List<DistressPayload>>((ref) {
+  ref.watch(bleMeshNotifierProvider);
+  return List<DistressPayload>.unmodifiable(
+    ref.read(bleMeshNotifierProvider.notifier).peerSignals,
+  );
+});
+
 enum _Phase { disabled, scanning, advertising, active, error }
 
 /// Exposes live peer count, broadcasting status and system messages while
@@ -45,7 +53,10 @@ class BleNotifier extends Notifier<BleMeshState> {
   StreamSubscription<DistressPayload>? _peerSubscription;
   StreamSubscription<BleConnectionState>? _stateSubscription;
   final List<String> _messages = <String>[];
+  final List<DistressPayload> _peerSignals = <DistressPayload>[];
   _Phase _phase = _Phase.disabled;
+
+  List<DistressPayload> get peerSignals => _peerSignals;
 
   @override
   BleMeshState build() {
@@ -105,6 +116,8 @@ class BleNotifier extends Notifier<BleMeshState> {
   }
 
   void _onPeer(DistressPayload payload) {
+    _peerSignals.insert(0, payload);
+    if (_peerSignals.length > 32) _peerSignals.removeLast();
     _emit(
       _Phase.active,
       message: 'Received peer signal from ${payload.patientId} '

@@ -29,9 +29,16 @@ Flutter (Dart) implementation of the RescueAgent PRD: Clean Architecture with Ri
   - `BleNotifier` + freezed `BleMeshState`: disabled, scanning, advertising, active and error with live peer count, broadcast status and system messages
   - Hardware seams (`BleTransport`, `BleService`, `BlePeripheral`) keep emulators/desktop/missing permissions from crashing the app
   - Unit tests: packet size, lossless round-trip, corrupt packets, hop increment, duplicate filtering, Isar peer storage, advertising and notifier transitions
-- [ ] Stage 5 — UI/UX, offline maps & radar
+- [x] **Stage 5 — UI/UX dashboard, offline maps & tactical radar**
+  - Material 3 dark industrial theme with the mandated tokens: `#0D0E10` background, `#1E2228` surface, `#00838F` cyan accent and the four START severity colors
+  - Reusable `TacticalCard`, `TriageStatusBadge`, `MetricGaugeTile` and `TacticalIconButton` with 48dp targets, light haptics, 8-point spacing and JetBrains Mono metrics
+  - `IntakeScreen`: Riverpod-backed vitals, AVPU choice chips, symptom field with voice toggle, shimmer while evaluating and explicit engine-error state
+  - `ResultScreen`: severity badge, clinical reasoning, action steps, 100 BPM visual CPR cadence timer and one-tap BLE distress broadcast
+  - `RadarScreen`: CartoDB dark tiles, pulsating `CircleLayer` radar rings for the user and BLE peers, live peer-count / broadcast status bar and offline empty state
+  - `MainNavigation`: Surface Slate bottom bar with cyan active indicators for intake, radar and offline manuals
+  - Widget tests: theme token compliance, Riverpod state updates from intake controls, and P1 red vs P3 green result badges
 
-## Stage 1 verification
+## Verification
 
 ```bash
 flutter pub get
@@ -40,7 +47,7 @@ flutter test
 flutter analyze
 ```
 
-`flutter test` passes all 37 tests and `flutter analyze` reports no issues. Generated Freezed/json_serializable/Isar adapter files are checked in so a fresh clone can run tests without code generation.
+`flutter test` passes all 42 tests and `flutter analyze` reports no issues. Generated Freezed/json_serializable/Isar adapter files are checked in so a fresh clone can run tests without code generation.
 
 ## Implementation notes
 
@@ -56,6 +63,10 @@ flutter analyze
 - BLE distress packets use a versioned CBOR array: `[version, UUID(16 bytes), timestampMs, lat(f32), lon(f32), severity(u8), vitalFlags(u8), hopCount(u8)]`, typically ~42 bytes and always `<= 100`.
 - `flutter_reactive_ble` is central-only; peripheral advertising is attempted through the optional `com.rescueagent.app/ble_advertiser` method channel and degrades to a no-op with a system message when no native advertiser exists (emulator, desktop, permission denied).
 - Peer deduplication uses a bounded FIFO of `(patientId, timestamp)` keys; a received packet is re-broadcast with `hopCount + 1` and saved to Isar as a `TriageReport` while free-text symptoms remain local.
+- Stage 5 keeps all presentation code in `lib/presentation` (theme, widgets, screens, navigation) and all form state in `lib/application/intake_notifier.dart`, so the UI never owns triage logic or hardware access.
+- No decorative emoji is used anywhere; all icons come from the Material `Icons.*` set. Every button, chip and icon control has a minimum `48x48 dp` hit target and triggers `HapticFeedback.lightImpact()`.
+- Coordinates, vital metrics, timers and patient identifiers render with `GoogleFonts.jetBrainsMono`; body text uses the sans-serif Material theme font.
+- Flutter 3.50 marks `package:flutter/material.dart` deprecated in favour of `package:material_ui/material_ui.dart`, but `flutter_map`, `shimmer` and `flutter_riverpod` still import the existing library. `analysis_options.yaml` ignores that single deprecation so third-party `Theme`/`Icon` lookups keep working at runtime.
 
 ## Recorded architectural clarifications
 

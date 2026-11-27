@@ -18,6 +18,12 @@ analyzer:
     - windows/**
     - macos/**
     - linux/**
+  errors:
+    # Flutter 3.50 moved Material widgets into the new `material_ui` package,
+    # but flutter_map, shimmer and riverpod still import the existing
+    # `flutter/material.dart` library. Keep using it until those packages
+    # migrate so third-party Theme/Icon lookups keep working at runtime.
+    deprecated_member_use: ignore
 
 linter:
   # The lint rules applied to this project can be customized in the
