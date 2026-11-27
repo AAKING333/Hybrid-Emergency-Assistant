@@ -15,7 +15,7 @@ extension GetStoredReportCollection on Isar {
 
 const StoredReportSchema = CollectionSchema(
   name: r'StoredReport',
-  id: 2845098086341022951,
+  id: 2845098086 * 1000000000 + 341022951,
   properties: {
     r'latitude': PropertySchema(
       id: 0,
@@ -57,7 +57,7 @@ const StoredReportSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'patientId': IndexSchema(
-      id: 403389457658259617,
+      id: 403389457 * 1000000000 + 658259617,
       name: r'patientId',
       unique: false,
       replace: false,
@@ -70,7 +70,7 @@ const StoredReportSchema = CollectionSchema(
       ],
     ),
     r'severity': IndexSchema(
-      id: -5078743595604092464,
+      id: -(5078743595 * 1000000000 + 604092464),
       name: r'severity',
       unique: false,
       replace: false,

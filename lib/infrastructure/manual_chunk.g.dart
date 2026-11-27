@@ -15,7 +15,7 @@ extension GetManualChunkCollection on Isar {
 
 const ManualChunkSchema = CollectionSchema(
   name: r'ManualChunk',
-  id: -1916443248367053134,
+  id: -(1916443248 * 1000000000 + 367053134),
   properties: {
     r'content': PropertySchema(id: 0, name: r'content', type: IsarType.string),
     r'manualId': PropertySchema(
@@ -38,7 +38,7 @@ const ManualChunkSchema = CollectionSchema(
   idName: r'id',
   indexes: {
     r'manualId': IndexSchema(
-      id: -3338244729704645639,
+      id: -(3338244729 * 1000000000 + 704645639),
       name: r'manualId',
       unique: false,
       replace: false,

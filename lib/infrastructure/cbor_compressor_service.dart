@@ -18,6 +18,8 @@ class CBORCompressorService implements PayloadCompressor {
   static const int protocolVersion = 1;
   static const int maxPacketBytes = 100;
   static const int fieldCount = 8;
+  // Written as arithmetic so dart2js does not reject a >53-bit literal.
+  static const int _maxUint64 = 9223372036 * 1000000000 + 854775807;
 
   @override
   Uint8List encode(DistressPayload payload) {
@@ -28,7 +30,7 @@ class CBORCompressorService implements PayloadCompressor {
     }
 
     final patientBytes = Uuid.parseHex128AsByteList(payload.patientId);
-    _checkUint(payload.timestamp, 'timestamp', max: 0x7FFFFFFFFFFFFFFF);
+    _checkUint(payload.timestamp, 'timestamp', max: _maxUint64);
     _checkUint(payload.severity, 'severity', max: 255);
     _checkUint(payload.vitalFlags, 'vitalFlags', max: 255);
     _checkUint(payload.hopCount, 'hopCount', max: 255);
@@ -92,7 +94,7 @@ class CBORCompressorService implements PayloadCompressor {
     final patientId = Uuid.unparse(patientField.bytes);
 
     final timestamp = _asInt(decoded[2], 'timestamp');
-    _checkUint(timestamp, 'timestamp', max: 0x7FFFFFFFFFFFFFFF);
+    _checkUint(timestamp, 'timestamp', max: _maxUint64);
 
     final latitude = _asDouble(decoded[3], 'latitude');
     final longitude = _asDouble(decoded[4], 'longitude');
@@ -141,7 +143,7 @@ class CBORCompressorService implements PayloadCompressor {
     return float;
   }
 
-  static int _asInt(CborValue value, String field, {int max = 0x7FFFFFFFFFFFFFFF}) {
+  static int _asInt(CborValue value, String field, {int max = _maxUint64}) {
     final intValue = switch (value) {
       CborSmallInt() => value.value,
       CborInt() => value.toBigInt().bitLength > 63
