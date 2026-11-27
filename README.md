@@ -11,7 +11,12 @@ Flutter (Dart) implementation of the RescueAgent PRD: Clean Architecture with Ri
   - `TriageReport`, `PatientVitals`, `TriageSeverity`, `ConsciousnessLevel` domain models with Freezed + JSON serialization
   - `LocalStorageService` backed by Isar with report CRUD, patient queries and cache reset
   - Unit tests: JSON round-trip (3) and Isar CRUD (4)
-- [ ] Stage 2 — Gemini triage & function calling
+- [x] **Stage 2 — Gemini triage & function calling**
+  - `GeminiTriageService` with `gemini-2.0-flash` (constant `fallbackModel` for 1.5) and three tool declarations
+  - `GeminiTriageClient` seam for offline mock-based tests
+  - Deterministic `TriageRules` safety floor (RR > 30, no pulse or unresponsive → RED)
+  - `TriageNotifier` + Riverpod states: initial, analyzing, toolCalling, completed, error
+  - Unit tests: mocked Gemini JSON parsing, tool-call round trip, clinical rule compliance, notifier transitions
 - [ ] Stage 3 — Offline RAG engine
 - [ ] Stage 4 — CBOR micro-payload & BLE relay
 - [ ] Stage 5 — UI/UX, offline maps & radar
@@ -25,13 +30,16 @@ flutter test
 flutter analyze
 ```
 
-`flutter test` passes all 7 tests. Generated Freezed/json_serializable/Isar adapter files are checked in so a fresh clone can run tests without code generation.
+`flutter test` passes all 15 tests and `flutter analyze` reports no issues. Generated Freezed/json_serializable/Isar adapter files are checked in so a fresh clone can run tests without code generation.
 
 ## Implementation notes
 
 - The original `isar` / `isar_flutter_libs` packages are constrained to Dart `<3.0`; this project uses the maintained `isar_community` fork (same API, Dart 3 compatible). `build_runner` is pinned to `2.16.2` because newer releases pull `build` 5.x, which conflicts with `isar_community_generator`.
 - A full report is persisted as JSON inside an Isar `StoredReport` record, with indexed scalar fields for local queries. This keeps the domain model lossless and storage concerns in `lib/infrastructure`.
 - Tests initialize the Isar native core with `Isar.initializeIsarCore(download: true)`; the downloaded `libisar.dll` is gitignored.
+- Stage 2 adds an optional `actionSteps` field to `TriageReport` so the `generate_action_steps` tool result is preserved for the UI; older JSON payloads without the field still deserialize.
+- Gemini calls go through `GeminiTriageClient`; production uses `GenerativeModel`, tests inject canned SDK responses. The API key is read with `String.fromEnvironment('GEMINI_API_KEY')` and passed at build/run time with `--dart-define`.
+- AI-proposed severity is always passed through `TriageRules.enforce`, which can escalate but never downgrade RED_IMMEDIATE indicators.
 
 ## Recorded architectural clarifications
 

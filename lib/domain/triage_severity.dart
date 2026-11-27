@@ -14,3 +14,21 @@ enum TriageSeverity {
   @JsonValue('BLACK_DECEASED')
   blackDeceased;
 }
+
+extension TriageSeverityX on TriageSeverity {
+  /// Protocol code used in JSON payloads and BLE distress packets.
+  String get code => switch (this) {
+        TriageSeverity.redImmediate => 'RED_IMMEDIATE',
+        TriageSeverity.yellowDelayed => 'YELLOW_DELAYED',
+        TriageSeverity.greenMinor => 'GREEN_MINOR',
+        TriageSeverity.blackDeceased => 'BLACK_DECEASED',
+      };
+}
+
+/// Parses a protocol severity code, falling back to YELLOW_DELAYED.
+TriageSeverity severityFromCode(String code) {
+  return TriageSeverity.values.firstWhere(
+    (severity) => severity.code == code,
+    orElse: () => TriageSeverity.yellowDelayed,
+  );
+}

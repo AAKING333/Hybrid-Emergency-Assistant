@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$TriageReport {
 
- String get patientId; DateTime get timestamp;@JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson) PatientVitals get vitals; TriageSeverity get severity; String get symptomDescription; double? get latitude; double? get longitude;
+ String get patientId; DateTime get timestamp;@JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson) PatientVitals get vitals; TriageSeverity get severity; String get symptomDescription; double? get latitude; double? get longitude; List<String>? get actionSteps;
 /// Create a copy of TriageReport
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +30,20 @@ $TriageReportCopyWith<TriageReport> get copyWith => _$TriageReportCopyWithImpl<T
 @override
 bool operator ==(Object other) {
   final _this = this as TriageReport;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TriageReport&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.timestamp, _this.timestamp) || other.timestamp == _this.timestamp)&&(identical(other.vitals, _this.vitals) || other.vitals == _this.vitals)&&(identical(other.severity, _this.severity) || other.severity == _this.severity)&&(identical(other.symptomDescription, _this.symptomDescription) || other.symptomDescription == _this.symptomDescription)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TriageReport&&(identical(other.patientId, _this.patientId) || other.patientId == _this.patientId)&&(identical(other.timestamp, _this.timestamp) || other.timestamp == _this.timestamp)&&(identical(other.vitals, _this.vitals) || other.vitals == _this.vitals)&&(identical(other.severity, _this.severity) || other.severity == _this.severity)&&(identical(other.symptomDescription, _this.symptomDescription) || other.symptomDescription == _this.symptomDescription)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&const DeepCollectionEquality().equals(other.actionSteps, _this.actionSteps));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TriageReport;
-  return Object.hash(runtimeType,_this.patientId,_this.timestamp,_this.vitals,_this.severity,_this.symptomDescription,_this.latitude,_this.longitude);
+  return Object.hash(runtimeType,_this.patientId,_this.timestamp,_this.vitals,_this.severity,_this.symptomDescription,_this.latitude,_this.longitude,const DeepCollectionEquality().hash(_this.actionSteps));
 }
 
 @override
 String toString() {
   final _this = this as TriageReport;
-  return 'TriageReport(patientId: ${_this.patientId}, timestamp: ${_this.timestamp}, vitals: ${_this.vitals}, severity: ${_this.severity}, symptomDescription: ${_this.symptomDescription}, latitude: ${_this.latitude}, longitude: ${_this.longitude})';
+  return 'TriageReport(patientId: ${_this.patientId}, timestamp: ${_this.timestamp}, vitals: ${_this.vitals}, severity: ${_this.severity}, symptomDescription: ${_this.symptomDescription}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, actionSteps: ${_this.actionSteps})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $TriageReportCopyWith<$Res>  {
   factory $TriageReportCopyWith(TriageReport value, $Res Function(TriageReport) _then) = _$TriageReportCopyWithImpl;
 @useResult
 $Res call({
- String patientId, DateTime timestamp,@JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson) PatientVitals vitals, TriageSeverity severity, String symptomDescription, double? latitude, double? longitude
+ String patientId, DateTime timestamp,@JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson) PatientVitals vitals, TriageSeverity severity, String symptomDescription, double? latitude, double? longitude, List<String>? actionSteps
 });
 
 
@@ -71,7 +71,7 @@ class _$TriageReportCopyWithImpl<$Res>
 
 /// Create a copy of TriageReport
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? patientId = null,Object? timestamp = null,Object? vitals = null,Object? severity = null,Object? symptomDescription = null,Object? latitude = freezed,Object? longitude = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? patientId = null,Object? timestamp = null,Object? vitals = null,Object? severity = null,Object? symptomDescription = null,Object? latitude = freezed,Object? longitude = freezed,Object? actionSteps = freezed,}) {
   return _then(TriageReport(
 patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
 as String,timestamp: null == timestamp ? _self.timestamp : timestamp // ignore: cast_nullable_to_non_nullable
@@ -80,7 +80,8 @@ as PatientVitals,severity: null == severity ? _self.severity : severity // ignor
 as TriageSeverity,symptomDescription: null == symptomDescription ? _self.symptomDescription : symptomDescription // ignore: cast_nullable_to_non_nullable
 as String,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,actionSteps: freezed == actionSteps ? _self.actionSteps : actionSteps // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 /// Create a copy of TriageReport
@@ -174,10 +175,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String patientId,  DateTime timestamp, @JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson)  PatientVitals vitals,  TriageSeverity severity,  String symptomDescription,  double? latitude,  double? longitude)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String patientId,  DateTime timestamp, @JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson)  PatientVitals vitals,  TriageSeverity severity,  String symptomDescription,  double? latitude,  double? longitude,  List<String>? actionSteps)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TriageReport() when $default != null:
-return $default(_that.patientId,_that.timestamp,_that.vitals,_that.severity,_that.symptomDescription,_that.latitude,_that.longitude);case _:
+return $default(_that.patientId,_that.timestamp,_that.vitals,_that.severity,_that.symptomDescription,_that.latitude,_that.longitude,_that.actionSteps);case _:
   return orElse();
 
 }
@@ -195,10 +196,10 @@ return $default(_that.patientId,_that.timestamp,_that.vitals,_that.severity,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String patientId,  DateTime timestamp, @JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson)  PatientVitals vitals,  TriageSeverity severity,  String symptomDescription,  double? latitude,  double? longitude)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String patientId,  DateTime timestamp, @JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson)  PatientVitals vitals,  TriageSeverity severity,  String symptomDescription,  double? latitude,  double? longitude,  List<String>? actionSteps)  $default,) {final _that = this;
 switch (_that) {
 case _TriageReport():
-return $default(_that.patientId,_that.timestamp,_that.vitals,_that.severity,_that.symptomDescription,_that.latitude,_that.longitude);case _:
+return $default(_that.patientId,_that.timestamp,_that.vitals,_that.severity,_that.symptomDescription,_that.latitude,_that.longitude,_that.actionSteps);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -215,10 +216,10 @@ return $default(_that.patientId,_that.timestamp,_that.vitals,_that.severity,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String patientId,  DateTime timestamp, @JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson)  PatientVitals vitals,  TriageSeverity severity,  String symptomDescription,  double? latitude,  double? longitude)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String patientId,  DateTime timestamp, @JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson)  PatientVitals vitals,  TriageSeverity severity,  String symptomDescription,  double? latitude,  double? longitude,  List<String>? actionSteps)?  $default,) {final _that = this;
 switch (_that) {
 case _TriageReport() when $default != null:
-return $default(_that.patientId,_that.timestamp,_that.vitals,_that.severity,_that.symptomDescription,_that.latitude,_that.longitude);case _:
+return $default(_that.patientId,_that.timestamp,_that.vitals,_that.severity,_that.symptomDescription,_that.latitude,_that.longitude,_that.actionSteps);case _:
   return null;
 
 }
@@ -230,7 +231,7 @@ return $default(_that.patientId,_that.timestamp,_that.vitals,_that.severity,_tha
 @JsonSerializable()
 
 class _TriageReport implements TriageReport {
-  const _TriageReport({required this.patientId, required this.timestamp, @JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson) required this.vitals, required this.severity, required this.symptomDescription, this.latitude, this.longitude});
+  const _TriageReport({required this.patientId, required this.timestamp, @JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson) required this.vitals, required this.severity, required this.symptomDescription, this.latitude, this.longitude,  List<String>? actionSteps}): _actionSteps = actionSteps;
   factory _TriageReport.fromJson(Map<String, dynamic> json) => _$TriageReportFromJson(json);
 
 @override final  String patientId;
@@ -240,6 +241,15 @@ class _TriageReport implements TriageReport {
 @override final  String symptomDescription;
 @override final  double? latitude;
 @override final  double? longitude;
+ final  List<String>? _actionSteps;
+@override List<String>? get actionSteps {
+  final value = _actionSteps;
+  if (value == null) return null;
+  if (_actionSteps is EqualUnmodifiableListView) return _actionSteps;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(value);
+}
+
 
 /// Create a copy of TriageReport
 /// with the given fields replaced by the non-null parameter values.
@@ -254,18 +264,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TriageReport&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.vitals, vitals) || other.vitals == vitals)&&(identical(other.severity, severity) || other.severity == severity)&&(identical(other.symptomDescription, symptomDescription) || other.symptomDescription == symptomDescription)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TriageReport&&(identical(other.patientId, patientId) || other.patientId == patientId)&&(identical(other.timestamp, timestamp) || other.timestamp == timestamp)&&(identical(other.vitals, vitals) || other.vitals == vitals)&&(identical(other.severity, severity) || other.severity == severity)&&(identical(other.symptomDescription, symptomDescription) || other.symptomDescription == symptomDescription)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&const DeepCollectionEquality().equals(other.actionSteps, _actionSteps));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,patientId,timestamp,vitals,severity,symptomDescription,latitude,longitude);
+    return Object.hash(runtimeType,patientId,timestamp,vitals,severity,symptomDescription,latitude,longitude,const DeepCollectionEquality().hash(_actionSteps));
 }
 
 @override
 String toString() {
-    return 'TriageReport(patientId: $patientId, timestamp: $timestamp, vitals: $vitals, severity: $severity, symptomDescription: $symptomDescription, latitude: $latitude, longitude: $longitude)';
+    return 'TriageReport(patientId: $patientId, timestamp: $timestamp, vitals: $vitals, severity: $severity, symptomDescription: $symptomDescription, latitude: $latitude, longitude: $longitude, actionSteps: $actionSteps)';
 }
 
 
@@ -276,7 +286,7 @@ abstract mixin class _$TriageReportCopyWith<$Res> implements $TriageReportCopyWi
   factory _$TriageReportCopyWith(_TriageReport value, $Res Function(_TriageReport) _then) = __$TriageReportCopyWithImpl;
 @override @useResult
 $Res call({
- String patientId, DateTime timestamp,@JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson) PatientVitals vitals, TriageSeverity severity, String symptomDescription, double? latitude, double? longitude
+ String patientId, DateTime timestamp,@JsonKey(fromJson: _vitalsFromJson, toJson: _vitalsToJson) PatientVitals vitals, TriageSeverity severity, String symptomDescription, double? latitude, double? longitude, List<String>? actionSteps
 });
 
 
@@ -293,7 +303,7 @@ class __$TriageReportCopyWithImpl<$Res>
 
 /// Create a copy of TriageReport
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? patientId = null,Object? timestamp = null,Object? vitals = null,Object? severity = null,Object? symptomDescription = null,Object? latitude = freezed,Object? longitude = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? patientId = null,Object? timestamp = null,Object? vitals = null,Object? severity = null,Object? symptomDescription = null,Object? latitude = freezed,Object? longitude = freezed,Object? actionSteps = freezed,}) {
   return _then(_TriageReport(
 patientId: null == patientId ? _self.patientId : patientId // ignore: cast_nullable_to_non_nullable
 as String,timestamp: null == timestamp ? _self.timestamp : timestamp // ignore: cast_nullable_to_non_nullable
@@ -302,7 +312,8 @@ as PatientVitals,severity: null == severity ? _self.severity : severity // ignor
 as TriageSeverity,symptomDescription: null == symptomDescription ? _self.symptomDescription : symptomDescription // ignore: cast_nullable_to_non_nullable
 as String,latitude: freezed == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double?,longitude: freezed == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
-as double?,
+as double?,actionSteps: freezed == actionSteps ? _self._actionSteps : actionSteps // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 

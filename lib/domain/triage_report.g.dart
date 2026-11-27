@@ -15,6 +15,9 @@ _TriageReport _$TriageReportFromJson(Map<String, dynamic> json) =>
       symptomDescription: json['symptomDescription'] as String,
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
+      actionSteps: (json['actionSteps'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
     );
 
 Map<String, dynamic> _$TriageReportToJson(_TriageReport instance) =>
@@ -26,6 +29,7 @@ Map<String, dynamic> _$TriageReportToJson(_TriageReport instance) =>
       'symptomDescription': instance.symptomDescription,
       'latitude': instance.latitude,
       'longitude': instance.longitude,
+      'actionSteps': instance.actionSteps,
     };
 
 const _$TriageSeverityEnumMap = {

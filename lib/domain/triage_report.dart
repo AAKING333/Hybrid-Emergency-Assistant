@@ -23,6 +23,7 @@ abstract class TriageReport with _$TriageReport {
     required String symptomDescription,
     double? latitude,
     double? longitude,
+    List<String>? actionSteps,
   }) = _TriageReport;
 
   factory TriageReport.fromJson(Map<String, dynamic> json) =>
