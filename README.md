@@ -22,7 +22,13 @@ Flutter (Dart) implementation of the RescueAgent PRD: Clean Architecture with Ri
   - `LocalRAGService`: startup load/parse into Isar plus an in-memory inverted token index; `searchManuals()` returns ranked sections in <50 ms
   - `ConnectivityPlusMonitor` + `HybridTriageRepository`: online Gemini route, API failure/timeout fallback, and offline deterministic rules + local manual steps
   - Unit tests: manual parsing/indexing, exact burn steps under 50 ms, and all four routing paths (online, offline, API failure, timeout)
-- [ ] Stage 4 — CBOR micro-payload & BLE relay
+- [x] **Stage 4 — CBOR micro-payload & BLE peer relay**
+  - `DistressPayload` compact telemetry: version byte, 16-byte UUID, epoch-ms timestamp, float32 coordinates, severity/vital bitmask and hop count
+  - `CBORCompressorService`: 8-field CBOR array (~42 bytes), protocol version validation, `FormatException` for corrupt/truncated packets, and `TriageReport` <-> payload extensions
+  - `BLEMeshService`: RescueAgent GATT UUIDs, peer scanning, hop increment, bounded `(patientId, timestamp)` deduplication, relay and Isar caching
+  - `BleNotifier` + freezed `BleMeshState`: disabled, scanning, advertising, active and error with live peer count, broadcast status and system messages
+  - Hardware seams (`BleTransport`, `BleService`, `BlePeripheral`) keep emulators/desktop/missing permissions from crashing the app
+  - Unit tests: packet size, lossless round-trip, corrupt packets, hop increment, duplicate filtering, Isar peer storage, advertising and notifier transitions
 - [ ] Stage 5 — UI/UX, offline maps & radar
 
 ## Stage 1 verification
@@ -34,7 +40,7 @@ flutter test
 flutter analyze
 ```
 
-`flutter test` passes all 23 tests and `flutter analyze` reports no issues. Generated Freezed/json_serializable/Isar adapter files are checked in so a fresh clone can run tests without code generation.
+`flutter test` passes all 37 tests and `flutter analyze` reports no issues. Generated Freezed/json_serializable/Isar adapter files are checked in so a fresh clone can run tests without code generation.
 
 ## Implementation notes
 
@@ -47,6 +53,9 @@ flutter analyze
 - Stage 3 keeps `ManualSearch` and `NetworkMonitor` as domain abstractions so the hybrid repository can be tested with fakes; production uses `LocalRAGService` and `ConnectivityPlusMonitor`.
 - Manual chunks are persisted in a separate Isar database (`rescueagent_manuals`) from cached reports, and queries use an in-memory inverted index for sub-50 ms local search.
 - The default `triageEngineProvider` now points to `HybridTriageRepository`; offline reports carry action steps pulled from the bundled manuals.
+- BLE distress packets use a versioned CBOR array: `[version, UUID(16 bytes), timestampMs, lat(f32), lon(f32), severity(u8), vitalFlags(u8), hopCount(u8)]`, typically ~42 bytes and always `<= 100`.
+- `flutter_reactive_ble` is central-only; peripheral advertising is attempted through the optional `com.rescueagent.app/ble_advertiser` method channel and degrades to a no-op with a system message when no native advertiser exists (emulator, desktop, permission denied).
+- Peer deduplication uses a bounded FIFO of `(patientId, timestamp)` keys; a received packet is re-broadcast with `hopCount + 1` and saved to Isar as a `TriageReport` while free-text symptoms remain local.
 
 ## Recorded architectural clarifications
 
