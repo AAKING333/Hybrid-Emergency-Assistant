@@ -6,7 +6,9 @@ plugins {
 
 android {
     namespace = "com.rescueagent.app"
-    compileSdk = flutter.compileSdkVersion
+    // reactive_ble_mobile compiles against SDK 37; compile against the highest
+    // installed platform to satisfy plugins that require newer APIs.
+    compileSdk = 37
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
